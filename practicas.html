@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Portafolio de Prácticas</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg:        #0d0d0d;
+      --sidebar:   #111111;
+      --card:      #1a1a1a;
+      --border:    #2a2a2a;
+      --text:      #e5e5e5;
+      --muted:     #888;
+      --red:       #e03c3c;
+      --purple:    #8b5cf6;
+      --orange:    #f97316;
+      --blue:      #3b82f6;
+      --green:     #22c55e;
+      --nav-hover: #1f1f1f;
+    }
+
+    body {
+      display: flex;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, sans-serif;
+    }
+
+    /* ════════════════════════════════
+       AUTH SCREEN
+    ════════════════════════════════ */
+    #auth-screen {
+      position: fixed; inset: 0;
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+    }
+    #auth-screen.hidden { display: none; }
+
+    #auth-screen::before {
+      content: '';
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse 60% 50% at 20% 40%, rgba(139,92,246,.08) 0%, transparent 70%),
+        radial-gradient(ellipse 50% 40% at 80% 60%, rgba(224,60,60,.07) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .auth-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      width: 100%;
+      max-width: 400px;
+      padding: 40px 36px;
+      box-shadow: 0 30px 80px rgba(0,0,0,.6);
+      position: relative;
+      z-index: 1;
+    }
+
+    .auth-logo {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+    .auth-logo .icon { font-size: 2.4rem; display: block; margin-bottom: 8px; }
+    .auth-logo h1 { font-size: 1.3rem; font-weight: 700; color: #fff; }
+    .auth-logo p  { font-size: .78rem; color: var(--muted); margin-top: 3px; }
+
+    .auth-tabs {
+      display: flex;
+      background: var(--bg);
+      border-radius: 10px;
+      padding: 4px;
+      margin-bottom: 28px;
+      border: 1px solid var(--border);
+    }
+    .auth-tab {
+      flex: 1; padding: 8px; text-align: center;
+      font-size: .82rem; font-weight: 600; cursor: pointer;
+      border-radius: 7px; color: var(--muted);
+      transition: background .2s, color .2s; user-select: none;
+    }
+    .auth-tab.active {
+      background: var(--card); color: #fff;
+      border: 1px solid var(--border);
+    }
+
+    .auth-form { display: none; flex-direction: column; gap: 16px; }
+    .auth-form.active { display: flex; }
+
+    .field label {
+      display: block; font-size: .75rem; font-weight: 600;
+      color: var(--muted); text-transform: uppercase;
+      letter-spacing: .8px; margin-bottom: 6px;
+    }
+    .field input {
+      width: 100%; background: var(--bg);
+      border: 1px solid var(--border); border-radius: 9px;
+      padding: 11px 14px; color: var(--text);
+      font-size: .9rem; font-family: inherit; outline: none;
+      transition: border-color .2s;
+    }
+    .field input:focus { border-color: var(--purple); }
+    .field input::placeholder { color: #444; }
+
+    .auth-error {
+      font-size: .78rem; color: var(--red);
+      background: rgba(224,60,60,.1);
+      border: 1px solid rgba(224,60,60,.25);
+      border-radius: 8px; padding: 9px 12px; display: none;
+    }
+    .auth-error.show { display: block; }
+
+    .auth-success {
+      font-size: .78rem; color: var(--green);
+      background: rgba(34,197,94,.1);
+      border: 1px solid rgba(34,197,94,.25);
+      border-radius: 8px; padding: 9px 12px; display: none;
+    }
+    .auth-success.show { display: block; }
+
+    .btn-auth {
+      width: 100%; padding: 12px; border: none; border-radius: 9px;
+      font-size: .9rem; font-weight: 700; cursor: pointer;
+      transition: opacity .2s, transform .1s; margin-top: 4px;
+    }
+    .btn-auth:hover { opacity: .88; transform: translateY(-1px); }
+    .btn-auth:active { transform: translateY(0); }
+    .btn-login    { background: var(--purple); color: #fff; }
+    .btn-register { background: var(--green);  color: #000; }
+
+    /* ════════════════════════════════
+       APP
+    ════════════════════════════════ */
+    #app { display: none; width: 100%; }
+    #app.visible { display: flex; }
+
+    aside {
+      width: 240px; min-height: 100vh;
+      background: var(--sidebar);
+      border-right: 1px solid var(--border);
+      display: flex; flex-direction: column;
+      position: fixed; top: 0; left: 0; bottom: 0; z-index: 100;
+    }
+
+    .logo { padding: 24px 20px 18px; border-bottom: 1px solid var(--border); }
+    .logo h1 { font-size: 1.05rem; font-weight: 700; letter-spacing: .5px; color: #fff; }
+    .logo p   { font-size: .68rem; color: var(--muted); margin-top: 3px; }
+
+    .user-pill {
+      margin: 14px 12px 0;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .user-avatar {
+      width: 32px; height: 32px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--purple), var(--blue));
+      display: flex; align-items: center; justify-content: center;
+      font-size: .85rem; font-weight: 700; color: #fff; flex-shrink: 0;
+    }
+    .user-info { flex: 1; min-width: 0; }
+    .user-info .uname {
+      font-size: .75rem; font-weight: 600; color: var(--text);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .user-info .urole { font-size: .65rem; color: var(--muted); }
+
+    nav { flex: 1; padding: 14px 12px; }
+    nav p.label {
+      font-size: .65rem; text-transform: uppercase; letter-spacing: 1.5px;
+      color: var(--muted); padding: 0 8px; margin-bottom: 8px; margin-top: 14px;
+    }
+    nav a {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 12px; border-radius: 8px;
+      text-decoration: none; color: var(--muted);
+      font-size: .88rem; font-weight: 500;
+      transition: background .2s, color .2s; cursor: pointer;
+    }
+    nav a:hover { background: var(--nav-hover); color: var(--text); }
+    nav a.active { color: #fff; }
+    nav a .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+    nav a[data-id="redes"].active      { background: rgba(224,60,60,.15); }
+    nav a[data-id="redes"] .dot        { background: var(--red); }
+    nav a[data-id="playeras"].active   { background: rgba(139,92,246,.15); }
+    nav a[data-id="playeras"] .dot     { background: var(--purple); }
+    nav a[data-id="streaming"].active  { background: rgba(249,115,22,.15); }
+    nav a[data-id="streaming"] .dot    { background: var(--orange); }
+    nav a[data-id="ecomerce"].active   { background: rgba(34,197,94,.15); }
+    nav a[data-id="ecomerce"] .dot     { background: var(--green); }
+
+    .sidebar-footer { padding: 14px 12px; border-top: 1px solid var(--border); }
+    .btn-logout {
+      width: 100%; display: flex; align-items: center;
+      justify-content: center; gap: 8px; padding: 9px 12px;
+      background: none; border: 1px solid var(--border); border-radius: 8px;
+      color: var(--muted); font-size: .82rem; font-weight: 600; cursor: pointer;
+      transition: background .2s, color .2s, border-color .2s;
+    }
+    .btn-logout:hover {
+      background: rgba(224,60,60,.1); color: var(--red);
+      border-color: rgba(224,60,60,.3);
+    }
+
+    main { margin-left: 240px; flex: 1; display: flex; flex-direction: column; min-height: 100vh; }
+
+    .topbar {
+      height: 56px; background: var(--sidebar);
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; padding: 0 28px; gap: 10px;
+      position: sticky; top: 0; z-index: 50;
+    }
+    .topbar .badge { font-size: .75rem; padding: 3px 10px; border-radius: 20px; font-weight: 600; }
+    .topbar h2 { font-size: 1rem; font-weight: 600; }
+
+    .section { display: none; flex-direction: column; flex: 1; }
+    .section.active { display: flex; }
+
+    .iframe-wrap { flex: 1; background: #000; position: relative; }
+    .iframe-wrap iframe {
+      width: 100%; height: 100%;
+      min-height: calc(100vh - 56px - 70px);
+      border: none; display: block;
+    }
+
+    .action-bar {
+      height: 70px; background: var(--card);
+      border-top: 1px solid var(--border);
+      display: flex; align-items: center;
+      justify-content: space-between; padding: 0 28px; gap: 16px;
+    }
+    .action-bar span { font-size: .8rem; color: var(--muted); }
+    .btn-group { display: flex; gap: 12px; }
+
+    .btn {
+      display: flex; align-items: center; gap: 8px;
+      padding: 9px 20px; border-radius: 8px; border: none;
+      font-size: .85rem; font-weight: 600; cursor: pointer;
+      transition: opacity .2s, transform .1s;
+    }
+    .btn:hover { opacity: .85; transform: translateY(-1px); }
+    .btn:active { transform: translateY(0); }
+    .btn svg { width: 16px; height: 16px; }
+    .btn-pdf   { background: var(--blue); color: #fff; }
+    .btn-video { background: var(--red);  color: #fff; }
+
+    .section[data-id="redes"]     .action-bar { border-top-color: var(--red); }
+    .section[data-id="playeras"]  .action-bar { border-top-color: var(--purple); }
+    .section[data-id="streaming"] .action-bar { border-top-color: var(--orange); }
+    .section[data-id="ecomerce"]  .action-bar { border-top-color: var(--green); }
+
+    .modal-overlay {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,.85); z-index: 999;
+      align-items: center; justify-content: center;
+    }
+    .modal-overlay.open { display: flex; }
+
+    .modal {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; width: 92%; max-width: 900px; max-height: 90vh;
+      display: flex; flex-direction: column; overflow: hidden;
+      box-shadow: 0 25px 80px rgba(0,0,0,.7);
+    }
+    .modal-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 16px 20px; border-bottom: 1px solid var(--border);
+    }
+    .modal-header h3 { font-size: .95rem; font-weight: 600; }
+    .modal-close {
+      background: none; border: none; cursor: pointer;
+      color: var(--muted); font-size: 1.4rem; line-height: 1;
+      padding: 2px 6px; border-radius: 6px;
+      transition: color .2s, background .2s;
+    }
+    .modal-close:hover { color: #fff; background: #333; }
+    .modal-body { flex: 1; overflow: hidden; }
+    .modal-body iframe { width: 100%; height: 100%; min-height: 520px; border: none; }
+  </style>
+</head>
+<body>
+
+  <!-- ══ AUTH ══ -->
+  <div id="auth-screen">
+    <div class="auth-card">
+      <div class="auth-logo">
+        <span class="icon">📁</span>
+        <h1>Portafolio de Prácticas</h1>
+        <p>Desarrollo de Aplicaciones</p>
+      </div>
+
+      <div class="auth-tabs">
+        <div class="auth-tab active" id="tab-login"   onclick="switchTab('login')">Iniciar sesión</div>
+        <div class="auth-tab"        id="tab-register" onclick="switchTab('register')">Registrarse</div>
+      </div>
+
+      <!-- LOGIN -->
+      <div class="auth-form active" id="form-login">
+        <div class="field">
+          <label>Correo electrónico</label>
+          <input type="email" id="login-email" placeholder="tu@correo.com" />
+        </div>
+        <div class="field">
+          <label>Contraseña</label>
+          <input type="password" id="login-pass" placeholder="••••••••"
+                 onkeydown="if(event.key==='Enter')doLogin()" />
+        </div>
+        <div class="auth-error" id="login-error"></div>
+        <button class="btn-auth btn-login" onclick="doLogin()">Entrar →</button>
+      </div>
+
+      <!-- REGISTER -->
+      <div class="auth-form" id="form-register">
+        <div class="field">
+          <label>Nombre completo</label>
+          <input type="text" id="reg-name" placeholder="Tu nombre" />
+        </div>
+        <div class="field">
+          <label>Correo electrónico</label>
+          <input type="email" id="reg-email" placeholder="tu@correo.com" />
+        </div>
+        <div class="field">
+          <label>Contraseña</label>
+          <input type="password" id="reg-pass" placeholder="Mínimo 6 caracteres" />
+        </div>
+        <div class="field">
+          <label>Confirmar contraseña</label>
+          <input type="password" id="reg-pass2" placeholder="Repite tu contraseña"
+                 onkeydown="if(event.key==='Enter')doRegister()" />
+        </div>
+        <div class="auth-error"   id="reg-error"></div>
+        <div class="auth-success" id="reg-success"></div>
+        <button class="btn-auth btn-register" onclick="doRegister()">Crear cuenta ✓</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ APP ══ -->
+  <div id="app">
+    <aside>
+      <div class="logo">
+        <h1>📁 Portafolio</h1>
+        <p>Prácticas de Desarrollo</p>
+      </div>
+      <div class="user-pill">
+        <div class="user-avatar" id="user-avatar">M</div>
+        <div class="user-info">
+          <div class="uname" id="user-name">Usuario</div>
+          <div class="urole">Sesión activa</div>
+        </div>
+      </div>
+      <nav>
+        <p class="label">Prácticas</p>
+        <a data-id="redes"     onclick="show('redes')"     class="active"><span class="dot"></span> 🌐 Redes</a>
+        <a data-id="playeras"  onclick="show('playeras')"              ><span class="dot"></span> 👕 Playeras QR</a>
+        <a data-id="streaming" onclick="show('streaming')"             ><span class="dot"></span> 🎬 Streaming</a>
+        <a data-id="ecomerce"  onclick="show('ecomerce')"              ><span class="dot"></span> 🛒 E‑Commerce</a>
+      </nav>
+      <div class="sidebar-footer">
+        <button class="btn-logout" onclick="doLogout()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+            <polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+          </svg>
+          Cerrar sesión
+        </button>
+      </div>
+    </aside>
+
+    <main>
+      <!-- REDES -->
+      <div class="section active" data-id="redes" id="sec-redes">
+        <div class="topbar">
+          <span class="badge" style="background:rgba(224,60,60,.2);color:var(--red)">Práctica 1</span>
+          <h2>🌐 Redes</h2>
+        </div>
+        <div class="iframe-wrap">
+          <iframe src="https://miguel121915.github.io/GEO-RED/" title="Redes"></iframe>
+        </div>
+        <div class="action-bar">
+          <span>Visualiza los recursos de esta práctica</span>
+          <div class="btn-group">
+            <button class="btn btn-pdf"   onclick="openModal('pdf-redes','📄 PDF — Redes')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              Ver PDF
+            </button>
+            <button class="btn btn-video" onclick="openModal('vid-redes','🎬 Video — Redes')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              Ver Video
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PLAYERAS -->
+      <div class="section" data-id="playeras" id="sec-playeras">
+        <div class="topbar">
+          <span class="badge" style="background:rgba(139,92,246,.2);color:var(--purple)">Práctica 2</span>
+          <h2>👕 Playeras QR</h2>
+        </div>
+        <div class="iframe-wrap">
+          <iframe src="https://miguel121915.github.io/playeras-qr/" title="Playeras QR"></iframe>
+        </div>
+        <div class="action-bar">
+          <span>Visualiza los recursos de esta práctica</span>
+          <div class="btn-group">
+            <button class="btn btn-pdf"   onclick="openModal('pdf-playeras','📄 PDF — Playeras QR')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              Ver PDF
+            </button>
+            <button class="btn btn-video" onclick="openModal('vid-playeras','🎬 Video — Playeras QR')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              Ver Video
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- STREAMING -->
+      <div class="section" data-id="streaming" id="sec-streaming">
+        <div class="topbar">
+          <span class="badge" style="background:rgba(249,115,22,.2);color:var(--orange)">Práctica 3</span>
+          <h2>🎬 Streaming</h2>
+        </div>
+        <div class="iframe-wrap">
+          <iframe src="https://miguel121915.github.io/strea_bd/" title="Streaming"></iframe>
+        </div>
+        <div class="action-bar">
+          <span>Visualiza los recursos de esta práctica</span>
+          <div class="btn-group">
+            <button class="btn btn-pdf"   onclick="openModal('pdf-streaming','📄 PDF — Streaming')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              Ver PDF
+            </button>
+            <button class="btn btn-video" onclick="openModal('vid-streaming','🎬 Video — Streaming')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              Ver Video
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- E-COMMERCE -->
+      <div class="section" data-id="ecomerce" id="sec-ecomerce">
+        <div class="topbar">
+          <span class="badge" style="background:rgba(34,197,94,.2);color:var(--green)">Práctica 4</span>
+          <h2>🛒 E‑Commerce</h2>
+        </div>
+        <div class="iframe-wrap">
+          <iframe src="https://miguel121915.github.io/e-commerce1/" title="E-Commerce"></iframe>
+        </div>
+        <div class="action-bar">
+          <span>Visualiza los recursos de esta práctica</span>
+          <div class="btn-group">
+            <button class="btn btn-pdf"   onclick="openModal('pdf-ecomerce','📄 PDF — E‑Commerce')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              Ver PDF
+            </button>
+            <button class="btn btn-video" onclick="openModal('vid-ecomerce','🎬 Video — E‑Commerce')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              Ver Video
+            </button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- MODAL -->
+  <div class="modal-overlay" id="modal" onclick="closeOnOverlay(event)">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modal-title">Recurso</h3>
+        <button class="modal-close" onclick="closeModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <iframe id="modal-iframe" src="" allowfullscreen></iframe>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ══════════════════════════
+       USUARIOS — localStorage
+    ══════════════════════════ */
+    const USERS_KEY   = 'portafolio_users';
+    const SESSION_KEY = 'portafolio_session';
+
+    function getUsers() {
+      const stored = localStorage.getItem(USERS_KEY);
+      if (stored) return JSON.parse(stored);
+      const defaults = [{ name: 'Miguel', email: 'migueapd16@hotmail.com', pass: 'Miguelpe121915' }];
+      localStorage.setItem(USERS_KEY, JSON.stringify(defaults));
+      return defaults;
+    }
+    function saveUsers(u) { localStorage.setItem(USERS_KEY, JSON.stringify(u)); }
+
+    /* ── TABS ── */
+    function switchTab(tab) {
+      ['login','register'].forEach(t => {
+        document.getElementById('tab-'  + t).classList.toggle('active', t === tab);
+        document.getElementById('form-' + t).classList.toggle('active', t === tab);
+      });
+      clearErrors();
+    }
+    function clearErrors() {
+      ['login-error','reg-error','reg-success'].forEach(id => {
+        const el = document.getElementById(id);
+        el.classList.remove('show'); el.textContent = '';
+      });
+    }
+    function showError(id, msg)   { const e=document.getElementById(id); e.textContent=msg; e.classList.add('show'); }
+    function showSuccess(id, msg) { const e=document.getElementById(id); e.textContent=msg; e.classList.add('show'); }
+
+    /* ── LOGIN ── */
+    function doLogin() {
+      clearErrors();
+      const email = document.getElementById('login-email').value.trim();
+      const pass  = document.getElementById('login-pass').value;
+      if (!email || !pass) { showError('login-error','Por favor llena todos los campos.'); return; }
+      const user = getUsers().find(u => u.email === email && u.pass === pass);
+      if (!user) { showError('login-error','Correo o contraseña incorrectos.'); return; }
+      localStorage.setItem(SESSION_KEY, JSON.stringify({ name: user.name, email: user.email }));
+      enterApp(user);
+    }
+
+    /* ── REGISTER ── */
+    function doRegister() {
+      clearErrors();
+      const name  = document.getElementById('reg-name').value.trim();
+      const email = document.getElementById('reg-email').value.trim();
+      const pass  = document.getElementById('reg-pass').value;
+      const pass2 = document.getElementById('reg-pass2').value;
+      if (!name||!email||!pass||!pass2) { showError('reg-error','Por favor llena todos los campos.'); return; }
+      if (pass.length < 6)  { showError('reg-error','La contraseña debe tener al menos 6 caracteres.'); return; }
+      if (pass !== pass2)   { showError('reg-error','Las contraseñas no coinciden.'); return; }
+      const users = getUsers();
+      if (users.find(u => u.email === email)) { showError('reg-error','Este correo ya está registrado.'); return; }
+      users.push({ name, email, pass });
+      saveUsers(users);
+      showSuccess('reg-success','✓ Cuenta creada. Ahora puedes iniciar sesión.');
+      document.getElementById('reg-name').value  = '';
+      document.getElementById('reg-email').value = '';
+      document.getElementById('reg-pass').value  = '';
+      document.getElementById('reg-pass2').value = '';
+      setTimeout(() => switchTab('login'), 1800);
+    }
+
+    /* ── LOGOUT ── */
+    function doLogout() {
+      localStorage.removeItem(SESSION_KEY);
+      document.getElementById('app').classList.remove('visible');
+      document.getElementById('auth-screen').classList.remove('hidden');
+      document.getElementById('login-email').value = '';
+      document.getElementById('login-pass').value  = '';
+      clearErrors();
+    }
+
+    /* ── ENTRAR AL APP ── */
+    function enterApp(user) {
+      const initials = user.name.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+      document.getElementById('user-avatar').textContent = initials;
+      document.getElementById('user-name').textContent   = user.name;
+      document.getElementById('auth-screen').classList.add('hidden');
+      document.getElementById('app').classList.add('visible');
+    }
+
+    /* ── AUTO-LOGIN ── */
+    (function() {
+      const raw = localStorage.getItem(SESSION_KEY);
+      if (!raw) return;
+      try {
+        const s = JSON.parse(raw);
+        const user = getUsers().find(u => u.email === s.email);
+        if (user) enterApp(user);
+      } catch(e) { localStorage.removeItem(SESSION_KEY); }
+    })();
+
+    /* ══════════════════════════
+       APP ORIGINAL
+    ══════════════════════════ */
+    const resources = {
+      'pdf-redes':      'https://drive.google.com/file/d/1q-goIeFIDXD22JZeljgkSKDNCxe8qKkt/preview',
+      'vid-redes':      'https://drive.google.com/file/d/1LEjGRSQv6nk6QmBv9k2G_rfGsQlTb55J/preview',
+      'pdf-playeras':   'https://drive.google.com/file/d/13gcemxfKzqVR7PrdPzQHlNPdRIOn_uoL/preview',
+      'vid-playeras':   'https://drive.google.com/file/d/1LL9jBYxe-4ALDWy-Ax3mOB5isTf_cfUr/preview',
+      'pdf-streaming':  'https://drive.google.com/file/d/1dUWGlHHtXnR0SdIxBCCAE4y-GFipbX1d/preview',
+      'vid-streaming':  'https://drive.google.com/file/d/1n6wYxt-_pmrxqkHrH1suPBLFHl0ro4q2/preview',
+      'pdf-ecomerce':   'https://drive.google.com/file/d/1oKdojYIRo6TBDuku5XRglhM11RMOp0Qo/preview',
+      'vid-ecomerce':   'https://drive.google.com/file/d/16YM0plafvTZJvtMzmkNxbZrwXBsBimS_/preview',
+    };
+
+    function show(id) {
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      document.getElementById('sec-' + id).classList.add('active');
+      document.querySelectorAll('nav a').forEach(a => a.classList.remove('active'));
+      document.querySelector('nav a[data-id="' + id + '"]').classList.add('active');
+    }
+
+    function openModal(key, title) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-iframe').src = resources[key];
+      document.getElementById('modal').classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('modal').classList.remove('open');
+      document.getElementById('modal-iframe').src = '';
+    }
+
+    function closeOnOverlay(e) {
+      if (e.target === document.getElementById('modal')) closeModal();
+    }
+
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+  </script>
+</body>
+</html>
